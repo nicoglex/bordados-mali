@@ -34,4 +34,8 @@ class User extends Authenticatable
     {
         return $this->rol === 'admin';
     }
-}
+
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class);
+    }
