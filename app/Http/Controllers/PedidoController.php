@@ -10,7 +10,7 @@ class PedidoController extends Controller
         public function index()
     {
         $pedidos = auth()->user()->pedidos()
-            ->with('tiposPrenda')
+            ->with('tiposPrenda', 'logos')
             ->latest()
             ->get();
 
@@ -32,6 +32,10 @@ class PedidoController extends Controller
             'notas' => ['nullable', 'string', 'max:1000'],
             'prendas' => ['required', 'array'],
             'prendas.*' => ['nullable', 'integer', 'min:0'],
+            'logos' => ['required', 'array', 'min:1'],
+            'logos.*.nombre' => ['required', 'string', 'max:255'],
+            'logos.*.ubicacion' => ['required', 'string', 'max:255'],
+            'logos.*.imagen' => ['nullable', 'image', 'max:2048'], 
         ]);
 
         // Nos quedamos solo con las prendas que tienen cantidad mayor a 0
@@ -53,6 +57,18 @@ class PedidoController extends Controller
         $pedido->tiposPrenda()->sync(
             $prendas->map(fn ($cantidad) => ['cantidad' => $cantidad])->all()
         );
+
+        foreach ($datos['logos'] as $logo) {
+            $ruta = isset($logo['imagen'])
+                ? $logo['imagen']->store('logos', 'public')
+                : null;
+
+            $pedido->logos()->create([
+                'nombre' => $logo['nombre'],
+                'ubicacion' => $logo['ubicacion'],
+                'imagen' => $ruta,
+            ]);
+        }
 
         return redirect()->route('pedidos.index')
             ->with('status', 'Pedido registrado correctamente.');

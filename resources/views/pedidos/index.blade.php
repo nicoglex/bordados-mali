@@ -28,6 +28,18 @@
                         <div class="text-sm text-gray-500">
                             Entrega: {{ $pedido->fecha_entrega?->format('d/m/Y') ?? 'Sin fecha' }}
                         </div>
+
+                        <div class="mt-2 flex items-center gap-2">
+                            <span class="text-sm text-gray-500">Logos: {{ $pedido->logos->count() }}</span>
+                            @foreach ($pedido->logos as $logo)
+                                @if ($logo->imagen)
+                                    <img src="{{ asset('storage/' . $logo->imagen) }}" alt="{{ $logo->nombre }}"
+                                        title="{{ $logo->nombre }} ({{ $logo->ubicacion }})"
+                                        class="h-12 w-12 object-cover rounded border">
+                                @endif
+                            @endforeach
+                        </div>
+
                     </div>
                 @empty
                     <p class="text-gray-500">Todavía no tienes pedidos.</p>
