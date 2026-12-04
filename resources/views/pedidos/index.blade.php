@@ -40,6 +40,10 @@
                             @endforeach
                         </div>
 
+                        @if ($pedido->estado === 'pendiente')
+                            <a href="{{ route('pedidos.edit', $pedido) }}" class="mt-2 inline-block text-sm text-blue-600">Editar</a>
+                        @endif
+
                     </div>
                 @empty
                     <p class="text-gray-500">Todavía no tienes pedidos.</p>
