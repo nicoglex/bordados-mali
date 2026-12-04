@@ -9,6 +9,43 @@
                 <form method="POST" action="{{ route('pedidos.store') }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
 
+                    @isset($clientes)
+                        <div x-data="{ cliente: '{{ old('cliente_id') }}' }" class="border rounded-md p-4 space-y-4">
+                            <div>
+                                <x-input-label for="cliente_id" value="Cliente" />
+                                <select id="cliente_id" name="cliente_id" x-model="cliente"
+                                    class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                                    <option value="">+ Cliente nuevo</option>
+                                    @foreach ($clientes as $cliente)
+                                        <option value="{{ $cliente->id }}">{{ $cliente->name }}</option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('cliente_id')" class="mt-2" />
+                            </div>
+
+                            <div x-show="cliente === ''" class="space-y-4">
+                                <div>
+                                    <x-input-label for="cliente_nuevo_nombre" value="Nombre del cliente nuevo" />
+                                    <x-text-input id="cliente_nuevo_nombre" name="cliente_nuevo_nombre"
+                                        class="block mt-1 w-full" :value="old('cliente_nuevo_nombre')" />
+                                    <x-input-error :messages="$errors->get('cliente_nuevo_nombre')" class="mt-2" />
+                                </div>
+                                <div>
+                                    <x-input-label for="cliente_nuevo_email" value="Correo del cliente nuevo" />
+                                    <x-text-input id="cliente_nuevo_email" type="email" name="cliente_nuevo_email"
+                                        class="block mt-1 w-full" :value="old('cliente_nuevo_email')" />
+                                    <x-input-error :messages="$errors->get('cliente_nuevo_email')" class="mt-2" />
+                                </div>
+                                <div>
+                                    <x-input-label for="cliente_nuevo_telefono" value="Teléfono (opcional)" />
+                                    <x-text-input id="cliente_nuevo_telefono" name="cliente_nuevo_telefono"
+                                        class="block mt-1 w-full" :value="old('cliente_nuevo_telefono')" />
+                                    <x-input-error :messages="$errors->get('cliente_nuevo_telefono')" class="mt-2" />
+                                </div>
+                            </div>
+                        </div>
+                    @endisset
+
                     <div>
                         <x-input-label for="nombre" value="Nombre del pedido" />
                         <x-text-input id="nombre" name="nombre" class="block mt-1 w-full"

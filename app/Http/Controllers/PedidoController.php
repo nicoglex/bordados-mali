@@ -6,6 +6,9 @@ use App\Models\Pedido;
 use App\Models\TipoPrenda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class PedidoController extends Controller
 {
@@ -23,12 +26,19 @@ class PedidoController extends Controller
     {
         $tipos = TipoPrenda::orderBy('nombre')->get();
 
-        return view('pedidos.create', compact('tipos'));
+        // Solo el admin ve la lista de clientes
+        $clientes = auth()->user()->esAdmin()
+            ? User::where('rol', 'cliente')->orderBy('name')->get()
+            : null;
+
+        return view('pedidos.create', compact('tipos', 'clientes'));
     }
 
     public function store(Request $request)
     {
-        $datos = $request->validate([
+        $esAdmin = auth()->user()->esAdmin();
+
+        $reglas = [
             'nombre' => ['required', 'string', 'max:255'],
             'fecha_entrega' => ['nullable', 'date', 'after_or_equal:today'],
             'notas' => ['nullable', 'string', 'max:1000'],
@@ -37,8 +47,17 @@ class PedidoController extends Controller
             'logos' => ['required', 'array', 'min:1'],
             'logos.*.nombre' => ['required', 'string', 'max:255'],
             'logos.*.ubicacion' => ['required', 'string', 'max:255'],
-            'logos.*.imagen' => ['nullable', 'image', 'max:2048'], 
-        ]);
+            'logos.*.imagen' => ['nullable', 'image', 'max:2048'],
+        ];
+
+        if ($esAdmin) {
+            $reglas['cliente_id'] = ['nullable', 'exists:users,id'];
+            $reglas['cliente_nuevo_nombre'] = ['required_without:cliente_id', 'nullable', 'string', 'max:255'];
+            $reglas['cliente_nuevo_email'] = ['required_without:cliente_id', 'nullable', 'email', 'max:255', 'unique:users,email'];
+            $reglas['cliente_nuevo_telefono'] = ['nullable', 'string', 'max:20'];
+        }
+
+        $datos = $request->validate($reglas);
 
         // Nos quedamos solo con las prendas que tienen cantidad mayor a 0
         $prendas = collect($datos['prendas'])->filter(fn ($cantidad) => $cantidad > 0);
@@ -49,13 +68,28 @@ class PedidoController extends Controller
                 ->withInput();
         }
 
-        $pedido = auth()->user()->pedidos()->create([
+        // ¿A nombre de quién va el pedido?
+        if ($esAdmin) {
+            if (! empty($datos['cliente_id'])) {
+                $cliente = User::findOrFail($datos['cliente_id']);
+            } else {
+                $cliente = User::create([
+                    'name' => $datos['cliente_nuevo_nombre'],
+                    'email' => $datos['cliente_nuevo_email'],
+                    'telefono' => $datos['cliente_nuevo_telefono'] ?? null,
+                    'password' => Hash::make(Str::random(16)),
+                ]);
+            }
+        } else {
+            $cliente = auth()->user();
+        }
+
+        $pedido = $cliente->pedidos()->create([
             'nombre' => $datos['nombre'],
             'fecha_entrega' => $datos['fecha_entrega'] ?? null,
             'notas' => $datos['notas'] ?? null,
         ]);
 
-        // Guarda en la pivote: tipo_prenda_id => ['cantidad' => n]
         $pedido->tiposPrenda()->sync(
             $prendas->map(fn ($cantidad) => ['cantidad' => $cantidad])->all()
         );
@@ -72,7 +106,8 @@ class PedidoController extends Controller
             ]);
         }
 
-        return redirect()->route('pedidos.index')
+        return redirect()
+            ->route($esAdmin ? 'admin.pedidos.index' : 'pedidos.index')
             ->with('status', 'Pedido registrado correctamente.');
     }
 
