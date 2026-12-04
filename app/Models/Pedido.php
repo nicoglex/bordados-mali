@@ -10,6 +10,13 @@ class Pedido extends Model
         'user_id', 'nombre', 'estado', 'fecha_entrega', 'notas',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'fecha_entrega' => 'date',
+        ];
+    }
+
     public function cliente()
     {
         return $this->belongsTo(User::class, 'user_id');
