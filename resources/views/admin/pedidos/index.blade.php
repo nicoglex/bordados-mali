@@ -56,6 +56,7 @@
                         </div>
 
                         <div class="mt-3 flex items-center gap-4">
+                            <a href="{{ route('pedidos.show', $pedido) }}" class="text-sm text-blue-600">Ver detalle</a>
                             @if ($pedido->estado === 'pendiente')
                                 <form method="POST" action="{{ route('admin.pedidos.listo', $pedido) }}">
                                     @csrf
@@ -64,7 +65,7 @@
                                 </form>
                             @endif
 
-                            <form method="POST" action="{{ route('admin.pedidos.destroy', $pedido) }}"
+                            <form method="POST" action="{{ route('pedidos.destroy', $pedido) }}"
                                 onsubmit="return confirm('¿Seguro que quieres eliminar este pedido?')">
                                 @csrf
                                 @method('DELETE')

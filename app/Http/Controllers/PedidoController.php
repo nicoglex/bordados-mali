@@ -206,4 +206,28 @@ class PedidoController extends Controller
         return redirect()->route('pedidos.index')
             ->with('status', 'Pedido actualizado correctamente.');
     }
+
+    public function show(Pedido $pedido)
+    {
+        abort_unless(
+            $pedido->user_id === auth()->id() || auth()->user()->esAdmin(),
+            403
+        );
+
+        $pedido->load('cliente', 'tiposPrenda', 'logos');
+
+        return view('pedidos.show', compact('pedido'));
+    }
+
+    public function destroy(Pedido $pedido)
+    {
+        abort_unless(auth()->user()->esAdmin(), 403);
+
+        // Borrado lógico: el registro y sus imágenes se conservan en la base
+        $pedido->delete();
+
+        return redirect()->route('admin.pedidos.index')
+            ->with('status', 'Pedido eliminado.');
+    }
+
 }
