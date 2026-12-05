@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pedido;
+use App\Mail\PedidoListo;
+use Illuminate\Support\Facades\Mail;
 
 class AdminPedidoController extends Controller
 {
@@ -19,7 +21,11 @@ class AdminPedidoController extends Controller
     {
         $pedido->update(['estado' => 'listo']);
 
-        return back()->with('status', 'Pedido marcado como listo.');
+        $pedido->load('cliente', 'tiposPrenda', 'logos');
+
+        Mail::to($pedido->cliente->email)->send(new PedidoListo($pedido));
+
+        return back()->with('status', 'Pedido marcado como listo y correo enviado al cliente.');
     }
 
 }
