@@ -25,7 +25,7 @@ Proyecto final de Programación para Internet. Autor: Hugo Nicolas Gonzalez
 ## Instalación
 
 ```bash
-git clone [URL DEL REPOSITORIO]
+git clone https://github.com/nicoglex/bordados-mali.git
 cd bordados-mali
 composer install
 npm install
