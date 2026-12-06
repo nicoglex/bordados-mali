@@ -14,7 +14,7 @@
                     <div>
                         <x-input-label for="nombre" value="Nombre del pedido" />
                         <x-text-input id="nombre" name="nombre" class="block mt-1 w-full"
-                            :value="old('nombre', $pedido->nombre)" required />
+                            :value="old('nombre', $pedido->nombre)" maxlength="255" required />
                         <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                     </div>
 
@@ -32,7 +32,7 @@
                             @foreach ($tipos as $tipo)
                                 <div class="flex items-center justify-between border rounded-md p-3">
                                     <label for="prenda-{{ $tipo->id }}">{{ $tipo->nombre }}</label>
-                                    <input id="prenda-{{ $tipo->id }}" type="number" min="0"
+                                    <input id="prenda-{{ $tipo->id }}" type="number" min="0" max="9999" required
                                         name="prendas[{{ $tipo->id }}]"
                                         value="{{ old('prendas.' . $tipo->id, $cantidades->get($tipo->id, 0)) }}"
                                         class="w-20 border-gray-300 rounded-md shadow-sm">
@@ -49,18 +49,18 @@
                             <div class="mt-3 border rounded-md p-3 space-y-3">
                                 <div>
                                     <label class="text-sm text-gray-700">Nombre del logo</label>
-                                    <input type="text" name="logos[{{ $logo->id }}][nombre]" required
+                                    <input type="text" name="logos[{{ $logo->id }}][nombre]" required maxlength="255"
                                         value="{{ old('logos.' . $logo->id . '.nombre', $logo->nombre) }}"
                                         class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
                                 </div>
                                 <div>
                                     <label class="text-sm text-gray-700">Ubicación en la prenda</label>
-                                    <input type="text" name="logos[{{ $logo->id }}][ubicacion]" required
+                                    <input type="text" name="logos[{{ $logo->id }}][ubicacion]" required maxlength="255"
                                         value="{{ old('logos.' . $logo->id . '.ubicacion', $logo->ubicacion) }}"
                                         class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
                                 </div>
                                 <div>
-                                    <label class="text-sm text-gray-700">Imagen del logo</label>
+                                    <label class="text-sm text-gray-700">Imagen del logo (máx. 2 MB)</label>
                                     @if ($logo->imagen)
                                         <img src="{{ asset('storage/' . $logo->imagen) }}"
                                             alt="{{ $logo->nombre }}"
@@ -69,6 +69,7 @@
                                     @endif
                                     <input type="file" accept="image/*"
                                         name="logos[{{ $logo->id }}][imagen]"
+                                        onchange="if (this.files[0] && this.files[0].size > 2 * 1024 * 1024) { alert('La imagen no debe pesar más de 2 MB.'); this.value = ''; }"
                                         class="block mt-1 w-full text-sm">
                                 </div>
                                 @if ($pedido->logos->count() > 1)
@@ -90,7 +91,7 @@
 
                     <div>
                         <x-input-label for="notas" value="Notas (opcional)" />
-                        <textarea id="notas" name="notas" rows="3"
+                        <textarea id="notas" name="notas" rows="3" maxlength="1000"
                             class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">{{ old('notas', $pedido->notas) }}</textarea>
                         <x-input-error :messages="$errors->get('notas')" class="mt-2" />
                     </div>

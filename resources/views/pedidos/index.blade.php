@@ -17,37 +17,12 @@
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 @forelse ($pedidos as $pedido)
-                    <div class="border-b py-3 last:border-0">
-                        <div class="flex justify-between">
-                            <span class="font-semibold">{{ $pedido->nombre }}</span>
-                            <span class="text-sm">{{ ucfirst($pedido->estado) }}</span>
-                        </div>
-                        <div class="text-sm text-gray-600">
-                            {{ $pedido->tiposPrenda->map(fn ($t) => $t->pivot->cantidad . ' ' . $t->nombre)->join(', ') }}
-                        </div>
-                        <div class="text-sm text-gray-500">
-                            Entrega: {{ $pedido->fecha_entrega?->format('d/m/Y') ?? 'Sin fecha' }}
-                        </div>
-
-                        <div class="mt-2 flex items-center gap-2">
-                            <span class="text-sm text-gray-500">Logos: {{ $pedido->logos->count() }}</span>
-                            @foreach ($pedido->logos as $logo)
-                                @if ($logo->imagen)
-                                    <img src="{{ asset('storage/' . $logo->imagen) }}" alt="{{ $logo->nombre }}"
-                                        title="{{ $logo->nombre }} ({{ $logo->ubicacion }})"
-                                        class="h-12 w-12 object-cover rounded border">
-                                @endif
-                            @endforeach
-                        </div>
-
-                        <div class="mt-2 flex gap-4">
-                            <a href="{{ route('pedidos.show', $pedido) }}" class="text-sm text-blue-600">Ver detalle</a>
-                            @if ($pedido->estado === 'pendiente')
-                                <a href="{{ route('pedidos.edit', $pedido) }}" class="text-sm text-blue-600">Editar</a>
-                            @endif
-                        </div>
-
-                    </div>
+                    <x-pedido-card :pedido="$pedido">
+                        <a href="{{ route('pedidos.show', $pedido) }}" class="text-sm text-blue-600">Ver detalle</a>
+                        @if ($pedido->estado === 'pendiente')
+                            <a href="{{ route('pedidos.edit', $pedido) }}" class="text-sm text-blue-600">Editar</a>
+                        @endif
+                    </x-pedido-card>
                 @empty
                     <p class="text-gray-500">Todavía no tienes pedidos.</p>
                 @endforelse
