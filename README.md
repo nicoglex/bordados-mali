@@ -2,7 +2,7 @@
 
 Sistema web para administrar los pedidos de un negocio de bordados. Los clientes registran pedidos con sus prendas y logos; la administradora los revisa, los marca como listos y el sistema avisa al cliente por correo.
 
-Proyecto final de Programación para Internet. Autor: Hugo Nicolas Gonzalez Vazquez
+Proyecto final de Programación para Internet. Autor: Hugo Nicolas Gonzalez
 
 ## Funciones
 

@@ -23,7 +23,14 @@ class DatabaseSeeder extends Seeder
         // Clientes de ejemplo, cada uno con 2 pedidos
         $tipos = TipoPrenda::all();
 
-        User::factory(3)->create()->each(function ($cliente) use ($tipos) {
+        $clientes = User::factory(2)->create()->push(
+                User::factory()->create([
+                    'name' => 'Cliente de prueba',
+                    'email' => 'cliente@bordadosmali.test',
+                ])
+            );
+
+            $clientes->each(function ($cliente) use ($tipos) {
             Pedido::factory(2)
                 ->for($cliente, 'cliente')
                 ->has(Logo::factory()->count(2), 'logos')
